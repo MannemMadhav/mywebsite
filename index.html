@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Smart Community Food Bank</title>
+  <style>
+    body {
+      margin:0; font-family: 'Segoe UI', Arial, sans-serif; background: #f6f9f7; color:#222;
+    }
+    header {
+      background: linear-gradient(90deg,#71b37c 60%,#42884e 100%);
+      color:#fff;
+      box-shadow: 0 5px 12px #0002;
+      padding: 1.4em 0 .8em 0;
+      margin-bottom: 0;
+    }
+    header .logo {
+      font-size:2.3em;
+      font-weight:700;
+      letter-spacing:1px;
+      margin-left:2.6em;
+      line-height: 1.1em;
+      display: inline-block;
+      vertical-align:middle;
+    }
+    nav {
+      display:flex; justify-content:center; margin:1em 0 0 0;
+    }
+    nav ul {
+      list-style:none; display:flex;padding:0 0 0 0;
+    }
+    nav ul li {
+      margin:0 1em; position:relative;
+    }
+    nav ul li a {
+      color:#fff; text-decoration:none;font-weight:600; font-size:1.1em;
+      transition:.2s;border-radius:.25em; padding:.4em .75em; display:block;
+    }
+    nav ul li a.active,nav ul li a:hover {
+      background: #47a164; color: #fff; box-shadow:0 3px 9px #0001;
+    }
+    .container {
+      width:93%; max-width:1100px; margin:2.2em auto 1.4em auto;
+    }
+    .hero {
+      background: linear-gradient(90deg,#cce9d7 70%,#f6f9f7 100%);
+      padding:2.5em; border-radius:1.2em; text-align:center; margin-bottom: 1.6em; box-shadow:0 4px 24px #42884e20;
+      animation: fadein 2s;
+    }
+    @keyframes fadein {from{opacity:0;} to{opacity:1;}}
+    .hero h2 {
+      font-size:2.6em; margin:0 0 .25em 0; color:#42884e;
+    }
+    .hero p {
+      font-size:1.23em; margin-bottom: 1.2em; color: #20743c;
+    }
+    .btn {
+      background: linear-gradient(90deg,#71b37c,#47a164 80%);
+      color: #fff; font-weight:600; padding: .85em 2.0em; border:none;
+      border-radius:0.4em; font-size:1.08em; cursor:pointer; margin:.3em;
+      box-shadow:0 2px 12px #42884e30; outline:none; transition:.2s;
+      letter-spacing:.03em;
+    }
+    .btn:hover {
+      background:#42884e;
+      box-shadow:0 6px 24px #42884e60;
+      color:#f6f9f7;
+      scale: 1.04;
+    }
+    .card {
+      background:#fff; border-radius:0.7em; box-shadow:0 3px 18px #00000012;
+      margin:1em 0; padding:2em;
+      animation: fadein .7s;
+    }
+    .section-title {
+      color:#579168;font-size:1.22em; border-bottom:2px solid #cce9d7;
+      margin-bottom:1.3em; padding-bottom:.3em; letter-spacing:.03em;
+      font-weight:700;
+    }
+    form label { display:block; margin:.7em 0 .15em 0; font-weight:600;color:#42884e;}
+    form input, form textarea, form select {
+      width: 100%; padding:.7em; margin-bottom:1.12em; border-radius:0.3em;
+      border:1.2px solid #cce9d7; font-size:1.07em; background:#f8fff7; color:#222;
+      transition:.18s;
+    }
+    form input:focus,form textarea:focus,form select:focus {border-color:#42884e;}
+    #impact-stats {
+      display:flex;gap:2em;justify-content:center;color:#579168;font-size:1.1em;
+      margin-top:.25em;
+    }
+    #impact-stats div {background: #e6f5ed;border-radius: .8em;padding:1.1em 2em;
+      box-shadow:0 2px 8px #42884e10;}
+    ul,ol {margin:0.85em 0 0.3em 1.7em;}
+    li {margin-bottom:.4em;}
+    .hidden{display:none;}
+    /* page fade animation */
+    .page {animation:fadein .8s;}
+    /* Responsive Design */
+    @media(max-width:900px){
+      header .logo{font-size:1.7em; margin-left:1em;}
+      .container{width:100%;}
+      #impact-stats {flex-direction:column;gap:1em;}
+    }
+    @media(max-width:600px){
+      nav ul{flex-direction:column;background: #71b37c; position:absolute;top:64px;left:0;right:0;
+        box-shadow:0 8px 22px #0002; padding:0.35em;}
+      nav ul li{margin:0.7em 0;}
+      .hero{padding:1.3em;}
+      .card{padding:1em;}
+    }
+    /* Custom Alerts & Modal */
+    .modal-bg{
+      position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:10;
+      background:#42884e44; display:none;
+      align-items:center;justify-content:center;
+    }
+    .modal {background:#fff;border-radius:1.1em;padding:2.6em 1.7em 2em 1.7em;box-shadow:0 2px 27px #57916860;color:#42884e;min-width:320px;max-width:90vw;text-align:center;}
+    .modal .btn{margin-top:1.6em;}
+    /* Custom table styles for dashboard */
+    .db-table{width:100%;border-collapse:collapse;margin-top:.4em;font-size:1em;}
+    .db-table th,.db-table td{padding:.95em .6em;border:1px solid #cce9d7;text-align:left;}
+    .db-table th{background:#e6f5ed;color:#42884e;}
+    .db-table td{background:#f9fff9;}
+    /* Icon styles */
+    .material-icons {font-family:'Material Icons';font-style:normal;font-weight:normal;font-size:20px;display:inline-block;line-height:1;}
+    /* Mini loader */
+    .loader-dot{width:10px;height:10px;display:inline-block;border-radius:50%;background:#47a164;animation:bounce 1s infinite;}
+    .loader-dot:nth-child(2){animation-delay:.3s;}
+    .loader-dot:nth-child(3){animation-delay:.6s;}
+    @keyframes bounce{0%,100%{transform:translateY(0);} 50%{transform:translateY(-7px);}}
+    .msg-success {background:#e2ffe0; color:#20743c; padding:.7em 1.1em; border-radius:.4em; margin-bottom:1em; font-weight:600;}
+    .msg-error {background:#ffe2eb; color:#aa0022; padding:.7em 1.1em; border-radius:.4em; margin-bottom:1em; font-weight:600;}
+  </style>
+</head>
+<body>
+<header>
+  <span class="logo">Smart Community <br>Food Bank</span>
+  <nav>
+    <ul>
+      <li><a href="#home" class="nav-link" data-page="home">Home</a></li>
+      <li><a href="#donate" class="nav-link" data-page="donate">Donate Food</a></li>
+      <li><a href="#request" class="nav-link" data-page="request">Request Food</a></li>
+      <li><a href="#volunteer" class="nav-link" data-page="volunteer">Volunteer</a></li>
+      <li><a href="#about" class="nav-link" data-page="about">About</a></li>
+      <li><a href="#contact" class="nav-link" data-page="contact">Contact</a></li>
+      <li><a href="#dashboard" class="nav-link" data-page="dashboard">Dashboard</a></li>
+    </ul>
+  </nav>
+</header>
+<div class="container">
+
+  <!-- Home Page -->
+  <div id="home" class="page">
+    <div class="hero">
+      <h2>Welcome to Smart Community Food Bank</h2>
+      <p>
+        Reduce food waste. Feed our community. 
+        Join us in impactful giving and support.
+      </p>
+      <button class="btn" onclick="showPage('donate')">Donate Food</button>
+      <button class="btn" onclick="showPage('request')">Request Food</button>
+    </div>
+    <div id="impact-stats">
+      <div>
+        <span style="font-size:1.15em;font-weight:700;">14,250 kg</span><br>
+        Food Donated
+      </div>
+      <div>
+        <span style="font-size:1.15em;font-weight:700;">2,800+</span><br>
+        Families Helped
+      </div>
+      <div>
+        <span style="font-size:1.15em;font-weight:700;">340</span><br>
+        Volunteers
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Latest Features</div>
+      <ul>
+        <li>Real-time donation tracking</li>
+        <li>Automated food-matching algorithm</li>
+        <li>Location-based volunteering tasks</li>
+        <li>Secure one-click registration</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Donate Food Page -->
+  <div id="donate" class="page hidden">
+    <div class="section-title">Donate Food</div>
+    <form id="donateForm" autocomplete="off">
+      <label>Food Type</label>
+      <select required>
+        <option value="">Select type...</option>
+        <option>Cooked</option>
+        <option>Uncooked</option>
+        <option>Packaged</option>
+        <option>Fresh Produce</option>
+      </select>
+      <label>Quantity (Kg/Servings)</label>
+      <input type="number" min="1" placeholder="e.g. 5" required/>
+      <label>Expiry Date</label>
+      <input type="date" required/>
+      <label>Pickup Address</label>
+      <textarea rows="2" required placeholder="Full Address"></textarea>
+      <label>Contact Name</label>
+      <input type="text" required/>
+      <label>Phone Number</label>
+      <input type="tel" pattern="[0-9\-]+" required/>
+      <label>Email</label>
+      <input type="email" required/>
+      <label>Upload Photo</label>
+      <input type="file" accept="image/*"/>
+      <button type="submit" class="btn">Submit Donation</button>
+    </form>
+    <div id="donateMsg"></div>
+  </div>
+
+  <!-- Request Food Page -->
+  <div id="request" class="page hidden">
+    <div class="section-title">Request Food</div>
+    <form id="requestForm" autocomplete="off">
+      <label>Number of People</label>
+      <input type="number" min="1" placeholder="e.g. 4" required/>
+      <label>Delivery or Pickup</label>
+      <select required>
+        <option value="">Choose...</option>
+        <option>Delivery</option>
+        <option>Pickup</option>
+      </select>
+      <label>Location</label>
+      <input type="text" required placeholder="Your area"/>
+      <label>Contact Name</label>
+      <input type="text" required/>
+      <label>Phone</label>
+      <input type="tel" pattern="[0-9\-]+" required/>
+      <label>Email</label>
+      <input type="email" required/>
+      <button type="submit" class="btn">Request Food</button>
+    </form>
+    <div id="requestMsg"></div>
+    <div class="card">
+      <div class="section-title">Available Donations Nearby</div>
+      <ul id="availableDonations">
+        <li>5 Kg Rice – Expires 2025-11-10 (Nehru Nagar)</li>
+        <li>8 Servings Cooked Vegetables – Expires 2025-11-09 (Park Road)</li>
+        <li>12 Packs Biscuits – Expires 2025-12-01 (Central Market)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Volunteer Page -->
+  <div id="volunteer" class="page hidden">
+    <div class="section-title">Volunteer With Us</div>
+    <form id="volunteerForm" autocomplete="off">
+      <label>Your Name</label>
+      <input type="text" required/>
+      <label>Contact Number</label>
+      <input type="tel" pattern="[0-9\-]+" required/>
+      <label>Email</label>
+      <input type="email" required/>
+      <label>Availability</label>
+      <input type="text" placeholder="e.g. Weekends, Evenings" required/>
+      <button type="submit" class="btn">Become a Volunteer</button>
+    </form>
+    <div id="volunteerMsg"></div>
+    <div class="card">
+      <div class="section-title">Ongoing Tasks</div>
+      <ul>
+        <li>Pickup: 8 Packs Cooked Food (Park Road)</li>
+        <li>Delivery: Rice and Lentils (Shastri Colony)</li>
+        <li>Warehouse Sorting (Central Depot)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- About Page -->
+  <div id="about" class="page hidden">
+    <div class="card">
+      <div class="section-title">About Us</div>
+      <p>
+        Smart Community Food Bank unites donors, volunteers, and recipients for a caring, sustainable food ecosystem. We empower communities, reduce food waste, and ensure nutritious meals for everyone. Our platform leverages technology for transparent, reliable distribution and community building.
+      </p>
+      <ul>
+        <li>Transparent Donations Tracking</li>
+        <li>Data-driven Impact</li>
+        <li>Locational Matching Engine</li>
+        <li>Community Stories</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Contact Page -->
+  <div id="contact" class="page hidden">
+    <div class="card">
+      <div class="section-title">Contact Us</div>
+      <form id="contactForm" autocomplete="off">
+        <label>Your Name</label>
+        <input type="text" required/>
+        <label>Email</label>
+        <input type="email" required/>
+        <label>Message</label>
+        <textarea rows="3" required></textarea>
+        <button type="submit" class="btn">Send Message</button>
+      </form>
+      <div id="contactMsg"></div>
+      <div style="margin-top:1.4em;">
+        <span class="material-icons">&#xe0be;</span>
+        Email: community@foodbank.org<br>
+        <span class="material-icons">&#xe0b0;</span>
+        Phone: +91 98765 43210
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Page -->
+  <div id="dashboard" class="page hidden">
+    <div class="card">
+      <div class="section-title">Dashboard</div>
+      <p>View and track your donations, requests, and volunteering activities.</p>
+      <table class="db-table">
+        <tr>
+          <th>Status</th>
+          <th>Details</th>
+          <th>Date</th>
+        </tr>
+        <tr>
+          <td>Active Donation</td>
+          <td>Rice, 5 Kg, Nehru Nagar</td>
+          <td>2025-11-10</td>
+        </tr>
+        <tr>
+          <td>Request Fulfilled</td>
+          <td>Vegetables, 6 Servings, Park Road</td>
+          <td>2025-10-25</td>
+        </tr>
+        <tr>
+          <td>Upcoming Pickup</td>
+          <td>Lentils, 7 Kg, Shastri Colony</td>
+          <td>2025-11-10</td>
+        </tr>
+      </table>
+      <div id="dbLoader" style="margin-top:1.2em;text-align:center;">
+        <span class="loader-dot"></span>
+        <span class="loader-dot"></span>
+        <span class="loader-dot"></span>
+        &nbsp;Loading latest stats...
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modals for form actions -->
+<div id="modal-bg" class="modal-bg">
+  <div class="modal" id="modal-msg">
+    <span id="modal-text">Thank you for your submission!</span>
+    <button class="btn" onclick="closeModal()">OK</button>
+  </div>
+</div>
+
+<footer>
+  &copy; 2025 Smart Community Food Bank. With care for our community.
+</footer>
+<script>
+  // Navigation & Routing
+  function showPage(pageId) {
+    document.querySelectorAll(".page").forEach(pg => pg.classList.add("hidden"));
+    document.getElementById(pageId).classList.remove("hidden");
+    document.querySelectorAll('.nav-link').forEach(link=>{
+      if(link.dataset.page===pageId){link.classList.add('active');}
+      else{link.classList.remove('active');}
+    });
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('.nav-link').forEach(lnk => {
+    lnk.addEventListener('click',function(e){
+      e.preventDefault();
+      showPage(this.dataset.page);
+    });
+  });
+  // Form Handlers
+  function showMsg(where,msg,type){
+    document.getElementById(where).innerHTML =
+      `<div class="msg-${type}">${msg}</div>`;
+    setTimeout(()=>{document.getElementById(where).innerHTML="";},3200);
+  }
+  // Donate Form Handler
+  document.getElementById("donateForm").onsubmit = function(e){
+    e.preventDefault();
+    showModal("Thank you for donating food! You'll be contacted soon for pickup.");
+    showMsg("donateMsg","Donation submitted!","success");
+    document.getElementById("donateForm").reset();
+  };
+  // Request Form Handler
+  document.getElementById("requestForm").onsubmit = function(e){
+    e.preventDefault();
+    showModal("Your food request was submitted! We'll match you with donations soon.");
+    showMsg("requestMsg","Request received!","success");
+    document.getElementById("requestForm").reset();
+  };
+  // Volunteer Form Handler
+  document.getElementById("volunteerForm").onsubmit = function(e){
+    e.preventDefault();
+    showModal("Thanks for volunteering! Our coordinator will get in touch.");
+    showMsg("volunteerMsg","Volunteer registration successful!","success");
+    document.getElementById("volunteerForm").reset();
+  };
+  // Contact Form Handler
+  document.getElementById("contactForm").onsubmit = function(e){
+    e.preventDefault();
+    showModal("Message sent successfully! We'll reply soon.");
+    showMsg("contactMsg","Message sent!","success");
+    document.getElementById("contactForm").reset();
+  };
+  // Modal Logic
+  function showModal(msg){
+    document.getElementById("modal-bg").style.display="flex";
+    document.getElementById("modal-text").textContent = msg;
+  }
+  function closeModal(){
+    document.getElementById("modal-bg").style.display="none";
+  }
+  // Initial setup
+  document.addEventListener("DOMContentLoaded", ()=>{
+    showPage("home");
+    setTimeout(()=>{document.getElementById("dbLoader").style.display="none";},2500);
+  });
+
+  // Simulated donation matching (Request page demo)
+  const donationsData = [
+    {food: "Rice 5 Kg", expires: "2025-11-10", area: "Nehru Nagar"},
+    {food: "Cooked Vegetables 8 Servings",expires: "2025-11-09",area:"Park Road"},
+    {food: "Biscuits 12 Packs",expires:"2025-12-01",area:"Central Market"}
+  ];
+  function refreshDonations(){
+    let list = document.getElementById("availableDonations");
+    list.innerHTML="";
+    donationsData.forEach(d=> {
+      let li=document.createElement("li");
+      li.textContent=`${d.food} – Expires ${d.expires} (${d.area})`;
+      list.appendChild(li);
+    });
+  }
+  refreshDonations();
+
+  // Keyboard navigation accessibility
+  document.body.onkeydown = (e) => {
+    if(document.getElementById("modal-bg").style.display==="flex" && (e.key === "Escape")){
+      closeModal();
+    }
+  };
+
+</script>
+</body>
+</html>
